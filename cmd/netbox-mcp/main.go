@@ -21,7 +21,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -145,8 +144,5 @@ func run(ctx context.Context, cmd *cli.Command) error {
 		return s.Run(ctx, &mcp.StdioTransport{})
 	}
 
-	handler := mcp.NewStreamableHTTPHandler(
-		func(*http.Request) *mcp.Server { return s }, nil)
-
-	return serve(ctx, log, addr, cmd.String("ops-addr"), mcpMux(handler))
+	return serve(ctx, log, addr, cmd.String("ops-addr"), mcpMux(streamableHandler(s)))
 }
