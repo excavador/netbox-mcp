@@ -136,13 +136,21 @@ func TestEveryToolIsAnnotated(t *testing.T) {
 func TestDangerousTypesAreNotWritable(t *testing.T) {
 	cs := connect(t, nil)
 
-	for _, objectType := range []string{"extras.script", "extras.webhook", "core.datasource"} {
-		for _, tool := range []string{"netbox_create_object", "netbox_update_object", "netbox_delete_object"} {
-			args := map[string]any{"objectType": objectType, "id": 1, "body": map[string]any{"name": "x"}}
-
+	for _, objectType := range []string{
+		"extras.script", "extras.webhook", "core.datasource",
+		// The other spellings that name the same endpoints.
+		"extras/scripts", "extras/webhooks", "core/data-sources", "/extras/webhooks/",
+		"extras.webhook/", "/extras.webhook", " Extras/Webhooks ",
+	} {
+		for tool, args := range map[string]map[string]any{
+			"netbox_create_object": {"objectType": objectType, "body": map[string]any{"name": "x"}},
+			"netbox_update_object": {"objectType": objectType, "id": 1, "body": map[string]any{"name": "x"}},
+			"netbox_delete_object": {"objectType": objectType, "id": 1},
+		} {
 			res := callTool(t, cs, tool, args)
-			if !res.IsError {
-				t.Errorf("%s accepted %s; it must be refused", tool, objectType)
+			// The words, too: a call can fail for another reason and prove nothing.
+			if text, _ := json.Marshal(res.Content); !res.IsError || !strings.Contains(string(text), "read-only here") {
+				t.Errorf("%s on %q: %s, want the refusal of the boundary", tool, objectType, text)
 			}
 		}
 	}

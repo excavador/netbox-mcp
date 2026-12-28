@@ -343,11 +343,13 @@ func writablePath(r *netbox.Registry, objectType string) (string, error) {
 		return "", err
 	}
 
-	key := strings.ToLower(strings.TrimSpace(objectType))
-	if noWrite[key] {
-		return "", fmt.Errorf(
-			"%s is read-only here: NetBox executes or acts on these, so writing one is code execution "+
-				"or an outbound request, not a change to the inventory", key)
+	// By path, not by the name as typed: a type has more than one spelling.
+	for key := range noWrite {
+		if blocked, err := r.Path(key); err == nil && blocked == path {
+			return "", fmt.Errorf(
+				"%s is read-only here: NetBox executes or acts on these, so writing one is code execution "+
+					"or an outbound request, not a change to the inventory", key)
+		}
 	}
 
 	return path, nil
