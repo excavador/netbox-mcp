@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -62,7 +63,7 @@ func connect(t *testing.T, got *capture) *mcp.ClientSession {
 
 	ct, st := mcp.NewInMemoryTransports()
 
-	ss, err := New(c, r, "test").Connect(context.Background(), st, nil)
+	ss, err := New(c, r, "test", slog.Default()).Connect(context.Background(), st, nil)
 	if err != nil {
 		t.Fatalf("serve: %v", err)
 	}
@@ -317,7 +318,7 @@ func TestSearchFansOutOverRealEndpoints(t *testing.T) {
 
 	ct, st := mcp.NewInMemoryTransports()
 
-	ss, err := New(c, reg, "test").Connect(context.Background(), st, nil)
+	ss, err := New(c, reg, "test", slog.Default()).Connect(context.Background(), st, nil)
 	if err != nil {
 		t.Fatalf("serve: %v", err)
 	}

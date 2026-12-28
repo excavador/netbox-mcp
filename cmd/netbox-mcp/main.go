@@ -138,7 +138,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	log.Info("connected to netbox",
 		"netboxVersion", nbVersion, "objectTypes", len(registry.Types()))
 
-	s := server.New(client, registry, version)
+	s := server.New(client, registry, version, log)
 
 	if cmd.String("transport") != "http" {
 		return s.Run(ctx, &mcp.StdioTransport{})
