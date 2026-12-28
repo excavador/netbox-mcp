@@ -26,6 +26,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -75,8 +76,9 @@ func deletes() *mcp.ToolAnnotations {
 }
 
 // New builds the MCP server and registers every tool.
-func New(c *netbox.Client, r *netbox.Registry, version string) *mcp.Server {
+func New(c *netbox.Client, r *netbox.Registry, version string, log *slog.Logger) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "netbox", Version: version}, nil)
+	s.AddReceivingMiddleware(recovered(log))
 
 	addDiscovery(s, r)
 	addReads(s, c, r)
